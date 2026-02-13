@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Forever Valentine</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Playfair+Display:italic,wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --rose-dark: #660000;
+            --rose-medium: #b30000;
+            --rose-bright: #ff1a1a;
+            --paper: #fff9f0;
+            --gold: #ffd700;
+            --bg-page1: radial-gradient(circle, #d63384 0%, #851d41 100%);
+            --bg-page2: radial-gradient(circle, #4a0404 0%, #1a0101 100%);
+            --bg-page3: radial-gradient(circle, #222 0%, #000 100%);
+            --bg-page4: radial-gradient(circle, #2b0008 0%, #0f0003 100%);
+            --bg-page5: radial-gradient(ellipse at bottom, #1B2735 0%, #090A0F 100%);
+        }
+
+        body, html {
+            margin: 0; padding: 0;
+            width: 100%; height: 100%;
+            overflow: hidden;
+            font-family: 'Dancing Script', cursive;
+            color: white;
+            transition: background 1.5s ease;
+        }
+
+        /* --- PAGE 1: ENHANCED ENVELOPE & LETTER --- */
+        #page1 { display: flex; flex-direction: column; justify-content: center; align-items: center; }
+        
+        .envelope-container {
+            position: relative;
+            width: 500px;
+            height: 300px;
+            perspective: 1000px;
+            margin-top: 50px;
+            transition: transform 1s ease;
+        }
+
+        /* Moves the envelope down slightly when opened to make room for paper */
+        .open-container { transform: translateY(100px); }
+
+        .envelope-wrapper {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: #f080a0;
+            border-radius: 8px;
+            box-shadow: 0 15px 45px rgba(0,0,0,0.4);
+            cursor: pointer;
+            z-index: 3;
+        }
+
+        .flap {
+            position: absolute; top: 0; width: 0; height: 0;
+            border-left: 250px solid transparent;
+            border-right: 250px solid transparent;
+            border-top: 170px solid #d46080;
+            transform-origin: top;
+            transition: transform 0.8s ease, z-index 0.4s;
+            z-index: 5;
+        }
+        
+        .open .flap { 
+            transform: rotateX(180deg); 
+            z-index: 1; 
+        }
+
+        .letter {
+            position: absolute;
+            top: 10px;
+            left: 5%;
+            width: 90%;
+            height: 260px;
+            background: #fff;
+            background-image: linear-gradient(#e1e1e1 1px, transparent 1px);
+            background-size: 100% 30px;
+            border-radius: 5px;
+            transition: transform 1s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 2;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 30px;
+            box-sizing: border-box;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        /* The magic movement: Letter slides out completely */
+        .open .letter {
+            transform: translateY(-320px);
+            height: 320px;
+            width: 110%;
+            left: -5%;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .letter-content {
+            color: #444;
+            text-align: center;
+        }
+
+        .letter-content h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.8rem;
+            margin: 0 0 15px 0;
+            color: #851d41;
+        }
+
+        .letter-content p {
+            font-size: 1.6rem;
+            margin: 5px 0;
+            line-height: 1.5;
+        }
+
+        /* Rest of the pages remain consistent */
+        .page { position: absolute; width: 100%; height: 100%; display: none; flex-direction: column; justify-content: center; align-items: center; opacity: 0; transition: opacity 1.2s ease; text-align: center; }
+        .active { display: flex; opacity: 1; }
+
+        .magical-btn { margin-top: 40px; padding: 12px 35px; background: white; color: #851d41; border: none; border-radius: 50px; cursor: pointer; font-size: 1.1rem; font-weight: bold; box-shadow: 0 4px 15px rgba(0,0,0,0.3); transition: 0.3s; }
+        .magical-btn:hover { transform: scale(1.05); box-shadow: 0 0 20px white; }
+
+        .rose-container { position: relative; width: 250px; height: 250px; }
+        .petal { position: absolute; left: 50%; top: 50%; width: 100px; height: 130px; background: radial-gradient(circle, #ff2d55, #800020); border-radius: 50% 50% 10% 10%; transform-origin: bottom center; cursor: pointer; transition: 0.8s; border: 1px solid rgba(0,0,0,0.2); }
+        .plucked { transform: translateY(-400px) rotate(45deg) scale(0) !important; opacity: 0; }
+
+        .sparkle-point { position: absolute; width: 25px; height: 25px; background: #ffe066; border-radius: 50%; box-shadow: 0 0 20px #ffcc00; cursor: pointer; animation: glowPulse 1.5s infinite; }
+        @keyframes glowPulse { 0% {transform:scale(1); opacity:0.7;} 50% {transform:scale(1.3); opacity:1;} 100% {transform:scale(1); opacity:0.7;} }
+
+        .jar { width: 150px; height: 220px; border: 4px solid rgba(255,255,255,0.4); border-radius: 20px 20px 60px 60px; position: relative; overflow: hidden; background: rgba(255,255,255,0.1); }
+        #jar-fill { position: absolute; bottom: 0; width: 100%; background: #ff4d6d; transition: height 0.6s; }
+        .star { position: absolute; background: white; border-radius: 50%; animation: twinkle var(--duration) infinite; }
+        @keyframes twinkle { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
+
+        @media (max-width: 600px) {
+            .envelope-container { width: 320px; height: 200px; }
+            .flap { border-left: 160px solid transparent; border-right: 160px solid transparent; border-top: 110px solid #d46080; }
+            .open .letter { transform: translateY(-220px); width: 105%; height: 220px; }
+            .letter-content h2 { font-size: 1.8rem; }
+            .letter-content p { font-size: 1.1rem; }
+        }
+    </style>
+</head>
+<body id="main-body" style="background: var(--bg-page1);">
+
+    <div id="page1" class="page active">
+        <h2 id="p1-title" style="font-size: 2.5rem; margin-bottom: 20px; transition: 0.5s;">A Surprise for You...</h2>
+        
+        <div class="envelope-container" id="container">
+            <div class="envelope-wrapper" id="envelope" onclick="openEnvelope()">
+                <div class="flap"></div>
+                <div class="letter" id="letter">
+                    <div class="letter-content">
+                        <h2>My Dearest...</h2>
+                        <p>I built this world just for you.</p>
+                        <p>Every detail was made with love.</p>
+                        <p>Please come inside.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <button class="magical-btn" style="opacity:0; z-index: 10;" id="btn1" onclick="nextPage(2)">Step Inside</button>
+    </div>
+
+    <div id="page2" class="page">
+        <h2 id="reason-text" style="font-size: 2.2rem; height: 60px;">Tap the petals...</h2>
+        <div class="rose-container" id="rose-box"></div>
+        <button id="btn2" class="magical-btn" style="display:none;" onclick="nextPage(3)">Follow The Path</button>
+    </div>
+
+    <div id="page3" class="page">
+        <h2 style="font-size: 2rem; margin-bottom: 50px;">The Path to My Heart</h2>
+        <div style="position:relative; width:300px; height:350px;">
+            <div class="sparkle-point" style="bottom:0; left:20%;" onclick="advancePath(this, 1)"></div>
+            <div class="sparkle-point" style="bottom:30%; right:10%; display:none;" onclick="advancePath(this, 2)"></div>
+            <div class="sparkle-point" style="bottom:60%; left:0%; display:none;" onclick="advancePath(this, 3)"></div>
+            <div class="sparkle-point" style="top:10%; right:20%; display:none;" onclick="advancePath(this, 4)"></div>
+        </div>
+        <div id="big-heart" style="display:none; font-size: 5rem; cursor:pointer;" onclick="unlockEnd()">❤️</div>
+        <button id="btn3" class="magical-btn" style="display:none;" onclick="nextPage(4)">Fill the Jar</button>
+    </div>
+
+    <div id="page4" class="page">
+        <h2 style="font-size: 2rem; margin-bottom: 30px;">Capture My Love</h2>
+        <div class="jar"><div id="jar-fill" style="height:0%;"></div></div>
+        <button id="btn4" class="magical-btn" style="display:none;" onclick="nextPage(5)">Into the Universe</button>
+    </div>
+
+    <div id="page5" class="page">
+        <h1 style="font-family: 'Playfair Display'; font-size: 3.5rem; margin: 0;">You are my whole universe.</h1>
+        <p style="font-size: 1.8rem; color: #ffb3c1;">Happy Valentine's Day ❤️</p>
+    </div>
+
+    <script>
+        const body = document.getElementById('main-body');
+
+        function openEnvelope() {
+            const env = document.getElementById('envelope');
+            const container = document.getElementById('container');
+            const title = document.getElementById('p1-title');
+            
+            env.classList.add('open');
+            container.classList.add('open-container');
+            title.style.opacity = '0'; // Hide title to make room for paper
+            
+            setTimeout(() => {
+                document.getElementById('btn1').style.opacity = '1';
+            }, 1200);
+        }
+
+        function nextPage(num) {
+            body.style.background = `var(--bg-page${num})`;
+            document.querySelector('.active').classList.remove('active');
+            setTimeout(() => {
+                const next = document.getElementById('page' + num);
+                next.classList.add('active');
+                if(num === 2) setupRose();
+                if(num === 4) setupHeartGame();
+                if(num === 5) setupUniverse();
+            }, 600);
+        }
+
+        function setupRose() {
+            const box = document.getElementById('rose-box');
+            if(box.children.length > 0) return;
+            const reasons = ["Your Smile", "Your Kindness", "Your Strength", "Your Laugh", "Your Soul", "Your Comfort", "Your Wisdom", "Your Beauty", "Your Support", "Everything. ❤️"];
+            for(let i=0; i<10; i++) {
+                const p = document.createElement('div');
+                p.className = 'petal';
+                p.style.transform = `translate(-50%, -100%) rotate(${i*36}deg)`;
+                p.onclick = function() {
+                    this.classList.add('plucked');
+                    document.getElementById('reason-text').innerText = reasons[i];
+                    if(document.querySelectorAll('.petal:not(.plucked)').length === 0) {
+                        document.getElementById('btn2').style.display = 'block';
+                    }
+                };
+                box.appendChild(p);
+            }
+        }
+
+        function advancePath(el, nextIdx) {
+            el.style.background = "white";
+            const points = document.querySelectorAll('.sparkle-point');
+            if(points[nextIdx]) {
+                points[nextIdx].style.display = 'block';
+            } else {
+                document.getElementById('big-heart').style.display = 'block';
+            }
+        }
+
+        function unlockEnd() { document.getElementById('btn3').style.display = 'block'; }
+
+        function setupHeartGame() {
+            let count = 0;
+            const game = setInterval(() => {
+                if(!document.getElementById('page4').classList.contains('active')) return clearInterval(game);
+                const h = document.createElement('div');
+                h.innerHTML = '❤️';
+                h.style.position = 'absolute';
+                h.style.left = Math.random() * 80 + 10 + '%';
+                h.style.top = '-50px';
+                h.style.fontSize = '2rem';
+                h.style.cursor = 'pointer';
+                h.style.transition = 'transform 3s linear';
+                document.getElementById('page4').appendChild(h);
+                setTimeout(() => { h.style.transform = 'translateY(110vh)'; }, 100);
+                h.onclick = () => {
+                    count++;
+                    h.remove();
+                    document.getElementById('jar-fill').style.height = (count * 20) + '%';
+                    if(count >= 5) document.getElementById('btn4').style.display = 'block';
+                };
+                setTimeout(() => { if(h) h.remove(); }, 3000);
+            }, 800);
+        }
+
+        function setupUniverse() {
+            const p = document.getElementById('page5');
+            for(let i=0; i<120; i++) {
+                const s = document.createElement('div');
+                s.className = 'star';
+                const size = Math.random() * 3 + 'px';
+                s.style.width = size; s.style.height = size;
+                s.style.left = Math.random() * 100 + '%';
+                s.style.top = Math.random() * 100 + '%';
+                s.style.setProperty('--duration', Math.random() * 3 + 1 + 's');
+                p.appendChild(s);
+            }
+        }
+    </script>
+</body>
+</html>
